@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#05080c" />
+    <link rel="stylesheet" href="game.css" />
+    <link rel="stylesheet" href="skyforge/ui/touch-flight.css" />
+    <link rel="stylesheet" href="skyforge/ui/home.css" />
+    <title>Skyforge</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Skyforge flight simulator"></canvas>
+    <canvas id="hud" aria-hidden="true"></canvas>
+    <div id="crash"><div>AIRCRAFT LOST<small>Respawning… press Enter to respawn now</small></div></div>
+    <div id="toast" aria-live="polite"></div>
+    <div id="mute"></div>
+    <div id="help">
+      <h3>CONTROLS</h3>
+      <table>
+        <tr><td>W / S</td><td>Pitch</td></tr>
+        <tr><td>A / D</td><td>Roll</td></tr>
+        <tr><td>Q / E</td><td>Yaw</td></tr>
+        <tr><td>Shift · Ctrl/Z</td><td>Boost · Airbrake</td></tr>
+        <tr><td>F / Left click</td><td>Cannon</td></tr>
+        <tr><td>Space / Right click</td><td>Bomb</td></tr>
+        <tr><td>C / 1–5</td><td>Camera</td></tr>
+        <tr><td>Esc / P</td><td>Pause</td></tr>
+      </table>
+    </div>
+    <div id="loader" class="ps-loader ps-hidden">
+      <div class="ps-bg"><div class="ps-bg-img" id="load-art"></div><div class="ps-bg-shade"></div></div>
+      <div class="ps-load-panel">
+        <div class="ps-load-mode" id="load-mode"></div>
+        <h1 class="ps-load-title" id="load-title"></h1>
+        <div id="load-status">Loading</div>
+        <div class="ps-load-bar"><i id="load-bar"></i></div>
+        <button id="start" type="button">Take off</button>
+        <div class="ps-load-tip" id="load-tip"></div>
+      </div>
+    </div>
+    <script type="module" src="game.ts"></script>
+  </body>
+</html>
