@@ -1,5 +1,5 @@
 export class TouchFlight {
-  constructor() {
+  constructor(world = false) {
     this.axes = null;
     this.lever = null;
     this.held = new Set();
@@ -39,8 +39,10 @@ export class TouchFlight {
     stick.onlostpointercapture = releaseStick;
     this.clear = () => { releaseStick(); this.held.clear(); this.edges.clear(); };
     for (const [area, action, label] of [
-      ['power','boost','Boost'], ['power','brake','Brake'], ['actions','fire','Gun'],
-      ['actions','secondary','Bomb'], ['view','camera','View'], ['view','pause','Pause'],
+      ['power','boost',world ? 'Power' : 'Boost'], ['power','brake','Brake'],
+      ...(world ? [['actions','gear','Gear'],['actions','flaps','Flaps'],['actions','lights','Lights']] :
+        [['actions','fire','Gun'],['actions','secondary','Bomb']]),
+      ['view','camera','View'], ['view','pause','Pause'],
     ]) {
       const button=document.createElement('button');
       button.textContent=label;
@@ -73,6 +75,9 @@ export class TouchFlight {
     input.dropBomb ||= this.edges.has('secondary');
     if (this.edges.has('camera')) pressed.add('KeyC');
     if (this.edges.has('pause')) pressed.add('Escape');
+    if (this.edges.has('gear')) pressed.add('KeyG');
+    if (this.edges.has('flaps')) pressed.add('KeyF');
+    if (this.edges.has('lights')) pressed.add('KeyL');
     this.edges.clear();
   }
 }

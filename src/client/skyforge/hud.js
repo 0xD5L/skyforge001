@@ -48,8 +48,8 @@ export class HUD {
 
   drawExternal(g, camera, f, rig) {
     const W = this.w, H = this.h;
-    const fg = 'rgba(235,245,255,0.92)', dim = 'rgba(235,245,255,0.35)';
-    const accent = 'rgba(120,220,255,0.95)';
+    const fg = 'rgba(231,250,239,0.92)', dim = 'rgba(231,250,239,0.42)';
+    const accent = 'rgba(136,238,204,0.95)';
     g.lineWidth = 1.5;
     g.font = '600 13px "Rajdhani", "Segoe UI", sans-serif';
     const jp = f.pos;
@@ -92,23 +92,42 @@ export class HUD {
     g.fillStyle = accent; g.beginPath(); g.moveTo(W / 2, ty + 12); g.lineTo(W / 2 - 5, ty + 20); g.lineTo(W / 2 + 5, ty + 20); g.fill();
     g.strokeStyle = dim; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + tw, ty); g.stroke();
 
-    // speed / altitude readouts
+    // Moving tapes keep the flight data close to the sight at any aspect ratio.
     const cy = H / 2;
-    const box = (x, y, label, value, unit, align) => {
-      g.textAlign = align;
-      g.fillStyle = dim; g.font = '600 11px "Rajdhani", "Segoe UI", sans-serif'; g.fillText(label, x, y - 20);
-      g.fillStyle = fg; g.font = '600 30px "Rajdhani", "Segoe UI", sans-serif'; g.fillText(value, x, y + 6);
-      g.fillStyle = dim; g.font = '600 11px "Rajdhani", "Segoe UI", sans-serif'; g.fillText(unit, x, y + 22);
+    const spacing = Math.min(210, W * .19);
+    const lx = W / 2 - spacing, rx = W / 2 + spacing;
+    const tape = (x, value, increment, side, label, unit) => {
+      const height = Math.min(145, H * .19);
+      g.save();
+      g.beginPath(); g.rect(x - 54, cy - height, 108, height * 2); g.clip();
+      g.strokeStyle = dim; g.fillStyle = fg;
+      g.font = '600 11px Consolas, monospace';
+      g.textAlign = side > 0 ? 'left' : 'right';
+      g.beginPath(); g.moveTo(x, cy - height); g.lineTo(x, cy + height);
+      const first = Math.floor(value / increment) - 12;
+      for (let i = first; i < first + 26; i++) {
+        if (i < 0) continue;
+        const y = cy + (value / increment - i) * 11;
+        if (Math.abs(y - cy) > height) continue;
+        const major = i % 5 === 0;
+        g.moveTo(x, y); g.lineTo(x + side * (major ? 12 : 6), y);
+        if (major && Math.abs(y - cy) > 16) g.fillText(String(i * increment), x + side * 17, y + 4);
+      }
+      g.stroke();
+      g.restore();
+      const boxX = side > 0 ? x - 8 : x - 50;
+      g.fillStyle = 'rgba(7,20,22,.68)'; g.fillRect(boxX, cy - 13, 58, 26);
+      g.strokeStyle = fg; g.strokeRect(boxX, cy - 13, 58, 26);
+      g.fillStyle = fg; g.font = '700 17px Consolas, monospace'; g.textAlign = 'center';
+      g.fillText(String(Math.round(value)), boxX + 29, cy + 6);
+      g.fillStyle = dim; g.font = '600 10px Consolas, monospace';
+      g.fillText(label, x, cy - height - 12);
+      g.fillText(unit, x, cy + height + 16);
     };
-    const lx = Math.max(60, W * 0.5 - Math.min(W * 0.32, 420));
-    const rx = Math.min(W - 60, W * 0.5 + Math.min(W * 0.32, 420));
-    box(lx, cy, 'AIRSPEED', String(Math.round(f.speed * 1.944)), `KTS   M ${f.mach.toFixed(2)}`, 'right');
-    box(rx, cy, 'ALTITUDE', String(Math.round(f.altitude * 3.281)), `FT   AGL ${Math.round(f.agl * 3.281)}`, 'left');
-    g.strokeStyle = dim;
-    g.beginPath(); g.moveTo(lx + 10, cy - 30); g.lineTo(lx + 10, cy + 30); g.moveTo(rx - 10, cy - 30); g.lineTo(rx - 10, cy + 30); g.stroke();
-    // vertical speed tick
+    tape(lx, f.speed * 1.944, 10, 1, 'SPD', `KTS  M ${f.mach.toFixed(2)}`);
+    tape(rx, f.altitude * 3.281, 50, -1, 'ALT', `FT  R ${Math.round(f.agl * 3.281)}`);
     const vsN = Math.max(-1, Math.min(1, f.vs / 100));
-    g.fillStyle = accent; g.fillRect(rx - 12, cy - vsN * 30 - 1, 5, 2);
+    g.fillStyle = accent; g.fillRect(rx - 14, cy - vsN * 80 - 2, 8, 4);
 
     // bottom-left: throttle + G
     const bx = 34, by = H - 40;
@@ -133,6 +152,7 @@ export class HUD {
   }
 
   drawCockpitHUD(g, camera, f, jet) {
+    const W = this.w, H = this.h;
     // combiner footprint on screen
     jet.combiner.updateWorldMatrix(true, false);
     const corners = [[-0.1, -0.085], [0.1, -0.085], [0.1, 0.085], [-0.1, 0.085]].map(([x, y]) => {

@@ -43,8 +43,7 @@ export function makeHullTextures(renderer, size = 2048) {
     for (let k = 0; k <= n; k++) {
       const a = (k / n) * Math.PI * 2, rr = R * (0.55 + rnd() * 0.6);
       const x = cx + Math.cos(a) * rr * 1.4, y = cy + Math.sin(a) * rr * 0.8;
-      if (k) col.lineTo(x, y);
-      else col.moveTo(x, y);
+      k ? col.lineTo(x, y) : col.moveTo(x, y);
     }
     col.closePath();
     col.fillStyle = rnd() < 0.6 ? 'rgba(98,102,108,0.85)' : 'rgba(120,124,129,0.8)';

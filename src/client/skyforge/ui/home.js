@@ -1,55 +1,63 @@
 // Console-style home screen: start screen, map tiles, hero art, mode cards,
 // settings and controls sheets. Resolves with the chosen sortie.
 import { GLYPH, ICON, UiSound, MenuInput, loadSettings, saveSettings, el } from './kit.js';
-const ART = (f) => '/skyforge/ui/flight-deck/' + f;
-const TERRAIN = (f) => '/skyforge/terrains/' + f;
+import { DS4Hid } from '../ds4-hid.js';
+
+const ART = (f) => new URL('../../assets/ui/flight-deck/' + f, import.meta.url).href;
+const TERRAIN = (f) => new URL('../../assets/terrains/' + f, import.meta.url).href;
 
 export const MAPS = [
   {
     id: 'kargil', terrain: 'kargil', kind: 'map', name: 'Kargil Himalaya', art: ART('kargil.webp'),
-    eyebrow: 'LADAKH Â· HIMALAYA',
+    eyebrow: 'LADAKH · HIMALAYA',
     desc: 'The Drass, Suru and Indus valleys of Ladakh. Bare scree ridges, glaciers, river gorges and summits near 6,000 m.',
-    chips: ['90 Ã— 88 km', '2,487 â€“ 5,949 m', 'Rivers & glaciers', 'Ridge shadows'],
+    chips: ['90 × 88 km', '2,487 – 5,949 m', 'Rivers & glaciers', 'Ridge shadows'],
     badge: 'HIMALAYA',
   },
   {
     id: 'swiss-alps', terrain: 'kargil', kind: 'map', name: 'Swiss Alps', art: ART('swiss-alps.webp'),
-    eyebrow: 'VALAIS Â· BERNESE OBERLAND',
-    desc: 'Zermatt and the Matterhorn, Monte Rosa, the Jungfrau and the Aletsch glacier, with the RhÃ´ne valley cutting through the middle.',
-    chips: ['69 Ã— 88 km', '204 â€“ 4,541 m', 'Glaciers', 'Matterhorn'],
+    eyebrow: 'VALAIS · BERNESE OBERLAND',
+    desc: 'Zermatt and the Matterhorn, Monte Rosa, the Jungfrau and the Aletsch glacier, with the Rhône valley cutting through the middle.',
+    chips: ['69 × 88 km', '204 – 4,541 m', 'Glaciers', 'Matterhorn'],
     badge: 'ALPS',
     region: { url: TERRAIN('alps/alps-lo.stp'), snowLine: 3000, treeLine: 2000, autoSurround: true }, cloudBase: 3900,
   },
   {
     id: 'grand-canyon', terrain: 'kargil', kind: 'map', name: 'Grand Canyon', art: ART('grand-canyon.webp'),
-    eyebrow: 'ARIZONA Â· COLORADO PLATEAU',
+    eyebrow: 'ARIZONA · COLORADO PLATEAU',
     desc: 'A mile-deep canyon carved by the Colorado River. Drop below the rims and race the river between the walls.',
-    chips: ['81 Ã— 66 km', '565 â€“ 2,807 m', 'Colorado River', 'Canyon run'],
+    chips: ['81 × 66 km', '565 – 2,807 m', 'Colorado River', 'Canyon run'],
     badge: 'CANYON',
     region: { url: TERRAIN('grand-canyon/grand-canyon-lo.stp'), snowLine: 9000, treeLine: 2700, autoSurround: true }, cloudBase: 4500,
   },
   {
     id: 'patagonia', terrain: 'kargil', kind: 'map', name: 'Patagonia', art: ART('patagonia.webp'),
-    eyebrow: 'EL CHALTÃ‰N Â· SOUTHERN ICE FIELD',
+    eyebrow: 'EL CHALTÉN · SOUTHERN ICE FIELD',
     desc: 'Granite spires of Fitz Roy and Cerro Torre rising from glaciers and lakes at the edge of the Southern Ice Field.',
-    chips: ['65 Ã— 88 km', '239 â€“ 3,476 m', 'Ice field', 'Fitz Roy'],
+    chips: ['65 × 88 km', '239 – 3,476 m', 'Ice field', 'Fitz Roy'],
     badge: 'ANDES',
     region: { url: TERRAIN('patagonia/patagonia-lo.stp'), snowLine: 1450, treeLine: 900, autoSurround: true }, cloudBase: 2900,
   },
   {
     id: 'everest', terrain: 'kargil', kind: 'map', name: 'Everest', art: ART('everest.webp'),
-    eyebrow: 'KHUMBU Â· NEPAL',
+    eyebrow: 'KHUMBU · NEPAL',
     desc: 'Everest, Lhotse, Cho Oyu and Ama Dablam above the Khumbu glacier and the Dudh Koshi valley. The highest ground on Earth.',
-    chips: ['53 Ã— 70 km', '1,619 â€“ 8,748 m', '8,848 m summit', 'Khumbu glacier'],
+    chips: ['53 × 70 km', '1,619 – 8,748 m', '8,848 m summit', 'Khumbu glacier'],
     badge: 'EVEREST',
     region: { url: TERRAIN('everest/everest-lo.stp'), snowLine: 5600, treeLine: 4000, autoSurround: true }, cloudBase: 9600,
   },
   {
     id: 'alps', terrain: 'alpine', kind: 'map', name: 'Procedural Alps', art: ART('alps.webp'),
-    eyebrow: 'GENERATED Â· GPU EROSION',
+    eyebrow: 'GENERATED · GPU EROSION',
     desc: 'An endless alpine range eroded on your GPU: forested valleys, snowfields and burning wrecks drifting smoke across the passes.',
     chips: ['Endless', 'Up to 3,650 m', 'Pine forests', 'Smoke plumes'],
     badge: 'GPU',
+  },
+  {
+    id: 'world', terrain: 'world', kind: 'map', name: 'World Flight', art: ART('world-flight.webp'),
+    eyebrow: 'NIGERIA · AIRPORTS',
+    desc: 'Choose your departure airport in Nigeria and fly to a domestic or international destination.',
+    chips: ['Free Flight', 'Airport selection', 'Real elevation'],
   },
   {
     id: 'controls', kind: 'panel', name: 'Controls', icon: ICON.keys, art: ART('kargil-bank.webp'),
@@ -69,6 +77,7 @@ export const MODES = [
   { id: 'dogfight', title: 'Dogfight', sub: 'Three bandits hunt you. Splash them before they splash you.', art: ART('dogfight.webp') },
   { id: 'practice', title: 'Practice', sub: 'Bandits fly and dodge but never shoot. Unlimited ammo.', art: ART('kargil.webp') },
   { id: 'free', title: 'Free Flight', sub: 'No enemies. Just you, the jet and the mountains.', art: ART('kargil-bank.webp') },
+  { id: 'multiplayer', title: 'Multiplayer', sub: 'Dogfight friends online. Join a room by code.', art: ART('multiplayer.webp') },
 ];
 
 const SETTINGS_ROWS = [
@@ -76,10 +85,25 @@ const SETTINGS_ROWS = [
   { key: 'invert', name: 'Invert pitch', help: 'Push forward to climb.', values: [[false, 'Off'], [true, 'On']] },
   { key: 'sound', name: 'Sound', help: 'Engine, cannon and menu sounds.', values: [[true, 'On'], [false, 'Off']] },
   { key: 'camera', name: 'Starting camera', help: 'Change it in flight with C or 1-5 (Triangle on a controller).', values: [['cockpit', 'Cockpit'], ['chase', 'Chase']] },
-  { key: 'graphics', name: 'Graphics quality', help: 'Auto picks Low for Intel UHD laptops (e.g. Core i3-1315U), Medium for Iris Xe. Resolution also adapts while flying.', values: [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']] },
+  { key: 'layout', name: 'Control layout', help: 'Battlefield: W throttle, S airbrake, mouse or arrows fly (click to capture), A/D yaw. Pad: left stick throttle/yaw, right stick fly. Classic: W/S/A/D stick.', values: [['battlefield', 'Battlefield'], ['classic', 'Classic']] },
+  { key: 'autoAim', name: 'Auto aim', help: 'Cannon rounds lead the bandit nearest your nose. Toggle in flight with L or D-pad up.', values: [[true, 'On'], [false, 'Off']] },
+  { key: 'graphics', name: 'Graphics quality', help: 'HD renders at your screen\'s full resolution with every effect. Ultra HD supersamples to 1080p+. Auto or Low for slow laptops (e.g. Intel UHD).', values: [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Med'], ['high', 'HD'], ['ultra', 'Ultra HD']] },
+  { key: 'ds4', name: 'PS4 controller vibration', help: 'Chrome / Edge: pick "Wireless Controller" once. Needs a mouse click.', action: true },
 ];
 
 const CONTROLS_HTML = `
+<h3>Battlefield layout (default)</h3>
+<table class="ps-keys">
+  <tr><th>ACTION</th><th>KEYBOARD / MOUSE</th><th>CONTROLLER</th></tr>
+  <tr><td>Pitch / roll</td><td>Mouse (click to capture) / arrow keys</td><td>Right stick</td></tr>
+  <tr><td>Throttle / airbrake</td><td><kbd>W</kbd> / <kbd>S</kbd> or <kbd>Ctrl</kbd>/<kbd>Z</kbd></td><td>Left stick up / down</td></tr>
+  <tr><td>Yaw</td><td><kbd>A</kbd> / <kbd>D</kbd></td><td>Left stick left / right; L1 / R1</td></tr>
+  <tr><td>Afterburner</td><td><kbd>Shift</kbd></td><td>L3 (toggle)</td></tr>
+  <tr><td>Cannon / bomb</td><td>Left click / <kbd>F</kbd>; right click / <kbd>Space</kbd></td><td>R2 / Cross; Circle</td></tr>
+  <tr><td>Flares</td><td><kbd>X</kbd></td><td>D-pad left</td></tr>
+  <tr><td>Camera / pause</td><td><kbd>C</kbd> / <kbd>1</kbd>–<kbd>5</kbd>; <kbd>Esc</kbd> / <kbd>P</kbd></td><td>Share / View; Options</td></tr>
+</table>
+<h3>Classic layout</h3>
 <table class="ps-keys">
   <tr><th>ACTION</th><th>KEYBOARD / MOUSE</th><th>CONTROLLER</th></tr>
   <tr><td>Pitch / roll</td><td><kbd>W</kbd><kbd>S</kbd> <kbd>A</kbd><kbd>D</kbd></td><td>Left stick</td></tr>
@@ -88,7 +112,7 @@ const CONTROLS_HTML = `
   <tr><td>Airbrake (+ pull = high-G turn)</td><td><kbd>Ctrl</kbd> / <kbd>Z</kbd></td><td>L2 (analog)</td></tr>
   <tr><td>Cannon</td><td>Left click / <kbd>F</kbd></td><td>Cross</td></tr>
   <tr><td>Bomb</td><td>Right click / <kbd>Space</kbd></td><td>Circle</td></tr>
-  <tr><td>Camera</td><td><kbd>C</kbd> / <kbd>1</kbd>â€“<kbd>5</kbd></td><td>Share / View</td></tr>
+  <tr><td>Camera</td><td><kbd>C</kbd> / <kbd>1</kbd>–<kbd>5</kbd></td><td>Share / View</td></tr>
   <tr><td>Look around</td><td>Middle drag / <kbd>V</kbd></td><td>Right stick</td></tr>
   <tr><td>Standard / Expert</td><td><kbd>M</kbd></td><td>D-pad down</td></tr>
   <tr><td>Pause menu</td><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Options</td></tr>
@@ -105,7 +129,7 @@ function startScreen(sound) {
         <div class="ps-start-inner">
           <h1 class="ps-logo">SKYFORGE</h1>
           <div class="ps-logo-sub">Air combat over real mountains</div>
-          <button class="ps-press" type="button">Enter flight deck <span aria-hidden="true">â†’</span></button>
+          <button class="ps-press" type="button">Enter flight deck <span aria-hidden="true">→</span></button>
         </div>
       </div>`);
     document.body.appendChild(node);
@@ -133,6 +157,7 @@ export async function showHome() {
 
   const settings = loadSettings();
   sound.enabled = settings.sound;
+  const hid = new DS4Hid();
 
   const root = el(`
     <div id="ps-home" class="ps-layer">
@@ -233,9 +258,14 @@ export async function showHome() {
   const renderSettings = () => {
     SETTINGS_ROWS.forEach((r, i) => {
       const ctl = setRows[i].querySelector('.ps-set-ctl');
-      ctl.innerHTML = `<span class="ps-seg">${r.values.map(([v, label]) => `<span class="${settings[r.key] === v ? 'on' : ''}">${label}</span>`).join('')}</span>`;
+      if (r.action) {
+        ctl.innerHTML = `<span class="ps-pill">${hid.connected ? 'Linked' : 'Link'}</span>`;
+      } else {
+        ctl.innerHTML = `<span class="ps-seg">${r.values.map(([v, label]) => `<span class="${settings[r.key] === v ? 'on' : ''}">${label}</span>`).join('')}</span>`;
+      }
     });
   };
+  hid.auto().then(renderSettings);
   renderSettings();
 
   // state
@@ -277,15 +307,15 @@ export async function showHome() {
     $('.ps-title').textContent = m.name;
     $('.ps-desc').textContent = m.desc;
     $('.ps-chips').innerHTML = m.chips.map((c) => `<span class="ps-chip">${c}</span>`).join('');
-    const modeName = MODES.find((x) => x.id === mode).title;
-    actions[0].innerHTML = m.kind === 'map' ? `${GLYPH.cross} Fly Â· ${modeName}` : `${GLYPH.cross} Open`;
+    const modeName = m.id === 'world' ? 'Free Flight' : MODES.find((x) => x.id === mode).title;
+    actions[0].innerHTML = m.kind === 'map' ? `${GLYPH.cross} Fly · ${modeName}` : `${GLYPH.cross} Open`;
     actions.forEach((a, i) => a.classList.toggle('focus', zone === 'actions' && i === actIdx));
     cards.forEach((c, i) => {
       c.classList.toggle('focus', zone === 'cards' && i === cardIdx);
       c.classList.toggle('selected', MODES[i].id === mode);
       c.setAttribute('aria-pressed', String(MODES[i].id === mode));
     });
-    const showCards = m.kind === 'map';
+    const showCards = m.kind === 'map' && m.id !== 'world';
     cardsBox.style.visibility = showCards ? 'visible' : 'hidden';
     $('.ps-cards-label').style.visibility = showCards ? 'visible' : 'hidden';
     setBg(m.art);
@@ -313,6 +343,9 @@ export async function showHome() {
     const r = SETTINGS_ROWS[setIdx];
     if (r.action) {
       if (viaPad) { setRows[setIdx].querySelector('.ps-set-help').textContent = 'Click this row with the mouse: the browser only shows its device picker after a click.'; return; }
+      const ok = hid.connected || await hid.request();
+      setRows[setIdx].querySelector('.ps-set-help').textContent = ok ? 'Linked. Vibration and the light bar will work in flight.' : 'No controller picked.';
+      renderSettings();
       return;
     }
     const i = r.values.findIndex(([v]) => v === settings[r.key]);
@@ -329,7 +362,7 @@ export async function showHome() {
   function fly() {
     const m = lastMap();
     settings.map = m.id;
-    settings.mode = mode;
+    settings.mode = m.id === 'world' ? 'free' : mode;
     saveSettings(settings);
     leaving = true;
     sound.confirm();
@@ -338,18 +371,18 @@ export async function showHome() {
     root.classList.add('leaving');
     setTimeout(() => {
       root.remove();
-      resolveHome({ map: m, mode, settings: { ...settings }, sound, mp: mode === 'multiplayer' ? { name: settings.callsign, room: settings.room } : null });
+      resolveHome({ map: m, mode: settings.mode, settings: { ...settings }, sound, mp: settings.mode === 'multiplayer' ? { name: settings.callsign, room: settings.room } : null });
     }, 560);
   }
   function confirm() {
     if (zone === 'tiles') {
       if (current().kind === 'panel') openSheet(current().id);
-      else if (mode === 'multiplayer') openSheet('multiplayer');
+      else if (mode === 'multiplayer' && current().id !== 'world') openSheet('multiplayer');
       else fly();
     } else if (zone === 'actions') {
       if (actIdx === 1) openSheet('settings');
       else if (current().kind === 'panel') openSheet(current().id);
-      else if (mode === 'multiplayer') openSheet('multiplayer');
+      else if (mode === 'multiplayer' && current().id !== 'world') openSheet('multiplayer');
       else fly();
     } else if (zone === 'cards') {
       mode = MODES[cardIdx].id;
@@ -384,7 +417,7 @@ export async function showHome() {
       else if (a === 'confirm') changeSetting(1, src === 'pad');
       return;
     }
-    const showCards = current().kind === 'map';
+    const showCards = current().kind === 'map' && current().id !== 'world';
     if (a === 'option') return openSheet('settings');
     if (a === 'confirm') return confirm();
     if (a === 'back') { if (zone !== 'tiles') { zone = 'tiles'; sound.back(); render(); } return; }
@@ -438,6 +471,3 @@ export async function showHome() {
   render();
   return done;
 }
-
-
-

@@ -4,6 +4,7 @@
 // re-sent when the mix changes or the previous effect is about to expire, so
 // pads are not flooded with preempted effects.
 
+import { DS4Hid } from './ds4-hid.js';
 
 const EFFECT_MS = 260;   // length of each command
 const REFRESH_MS = 160;  // re-issue before it runs out
@@ -27,15 +28,33 @@ export class ControllerRumble {
     this.last = { strong: 0, weak: 0, left: 0, right: 0, t: 0 };
     this.onStatus = onStatus;
     this.light = [0, 60, 255];
+    // PlayStation pads: drive the motors directly over WebHID when the user
+    // has linked the controller (Chrome's own rumble path fails over Bluetooth).
+    this.hid = new DS4Hid();
+    this.hid.auto().then((ok) => { if (ok) this.onStatus?.('PS4 controller linked - vibration on'); });
     addEventListener('blur', () => this.silence());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.silence(); });
     addEventListener('gamepadconnected', (e) => {
       const motor = actuatorOf(e.gamepad);
       const ok = supports(motor, 'dual-rumble') || !!motor?.pulse;
-      this.onStatus?.(ok ? 'Controller connected - rumble on' : 'Controller connected - this browser exposes no rumble for it');
+      const sony = /054c/i.test(e.gamepad.id);
+      if (sony && !this.hid.connected) {
+        this.onStatus?.('PS4 controller found - press K (or click "Link PS4 vibration") to enable direct rumble');
+      } else {
+        this.onStatus?.(ok ? 'Controller connected - rumble on' : 'Controller connected - this browser exposes no rumble for it');
+      }
       if (ok) this.send(motor, 0.6, 0.6, 0, 0, 220, true);   // confirmation buzz
     });
     addEventListener('gamepaddisconnected', (e) => { if (e.gamepad.index === this.padIndex) this.reset(); });
+  }
+
+  // Call from a click / key press. Shows Chrome's device chooser once.
+  async linkPlayStation() {
+    if (!this.hid.supported) { this.onStatus?.('This browser has no WebHID - use Chrome or Edge'); return false; }
+    const ok = this.hid.connected || await this.hid.request();
+    this.onStatus?.(ok ? 'PS4 controller linked - vibration on' : 'No controller selected');
+    if (ok) this.impulse(1, 1, 400);
+    return ok;
   }
 
   // One-shot kick that decays over `ms`.
@@ -44,6 +63,7 @@ export class ControllerRumble {
   }
 
   silence() {
+    if (this.hid.connected) this.hid.set(0, 0, ...this.light);
     const L = this.last;
     if ((L.strong || L.weak || L.left || L.right) && this.motor?.reset) this.motor.reset().catch(() => {});
     this.last = { strong: 0, weak: 0, left: 0, right: 0, t: 0 };
@@ -60,6 +80,7 @@ export class ControllerRumble {
   stop() { this.silence(); this.impulses.length = 0; }
 
   send(motor, strong, weak, left, right, duration, force = false) {
+    if (this.hid.connected) { this.hid.set(strong, weak, ...this.light); return; }
     if (!motor) return;
     const now = performance.now(), L = this.last;
     const changed = Math.abs(strong - L.strong) > 0.04 || Math.abs(weak - L.weak) > 0.04 ||
@@ -90,10 +111,20 @@ export class ControllerRumble {
 
   // s = { throttle, ab, g, mach, stall, firing, hit }
   update(pad, s) {
+    this.hid.flush();
+    if (s.health !== undefined) {
+      // light bar: hull health, green -> amber -> red
+      const h = Math.max(0, Math.min(1, s.health / 100));
+      this.light = h > 0.5 ? [Math.round(510 * (1 - h)), 200, 0] : [255, Math.round(400 * h), 0];
+    }
     const motor = actuatorOf(pad);
-    if (!motor || document.hidden || !document.hasFocus()) { if (this.motor) this.reset(); return; }
-    if (pad.index !== this.padIndex) { this.silence(); this.padIndex = pad.index; }
-    this.motor = motor;
+    if (this.hid.connected) {
+      if (document.hidden || !document.hasFocus()) { this.silence(); return; }
+    } else {
+      if (!motor || document.hidden || !document.hasFocus()) { if (this.motor) this.reset(); return; }
+      if (pad.index !== this.padIndex) { this.silence(); this.padIndex = pad.index; }
+      this.motor = motor;
+    }
 
     if (s.hit === 'bullet') this.impulse(0.35, 0.9, 140);
     if (s.hit === 'rocket') this.impulse(1, 0.7, 450);

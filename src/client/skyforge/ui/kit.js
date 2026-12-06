@@ -20,10 +20,12 @@ export const ICON = {
 
 // ------------------------------------------------------------ settings
 const KEY = 'skyforge.settings.v1';
-export const DEFAULTS = { controls: 'standard', invert: false, sound: true, camera: 'cockpit', map: 'kargil', mode: 'dogfight', callsign: '', room: 'ALPHA', graphics: 'auto' };
+export const DEFAULTS = { controls: 'standard', invert: false, sound: true, camera: 'cockpit', map: 'kargil', mode: 'dogfight', callsign: '', room: 'ALPHA', graphics: 'high', autoAim: true, layout: 'battlefield' };
 export function loadSettings() {
   let s;
   try { s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { s = { ...DEFAULTS }; }
+  // Graphics now default to HD; move older saved 'auto' settings over once.
+  if (s.gfxV !== 2) { if (s.graphics === 'auto') s.graphics = 'high'; s.gfxV = 2; }
   if (!s.callsign) s.callsign = 'Viper-' + Math.floor(100 + Math.random() * 900);
   return s;
 }
@@ -60,7 +62,7 @@ export class UiSound {
 // Turns keyboard and gamepad into menu actions: up/down/left/right/confirm/
 // back/option. Stick and d-pad auto-repeat like a console menu.
 export class MenuInput {
-  constructor(onAction) {
+  constructor(onAction, { keyboard = true } = {}) {
     this.onAction = onAction;
     this.active = true;
     this.prev = [];
@@ -81,7 +83,7 @@ export class MenuInput {
       e.preventDefault();
       this.onAction(a, 'key');
     };
-    addEventListener('keydown', this._key);
+    if (keyboard) addEventListener('keydown', this._key);
     const loop = () => { this._raf = requestAnimationFrame(loop); this.poll(); };
     loop();
   }

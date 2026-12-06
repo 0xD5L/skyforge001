@@ -3,7 +3,7 @@ import { ATMO_GLSL } from './shaders.js';
 import { CELL, SIZE, WORLD } from './terrain-bake.js';
 
 const layers = ['rock', 'gravel', 'snow', 'grass', 'forest'];
-const tiles = new URL('/skyforge/terrain/', document.baseURI);
+const tiles = new URL('../assets/terrain/', import.meta.url);
 
 // Independent array slices have their own full mip chains and repeat borders.
 // The packed surface JPEG stores ambient occlusion, roughness and displacement.
@@ -315,5 +315,3 @@ export function terrainMaterial(renderer, bake, maps, sun, settings, patchCells)
   material.addEventListener('dispose', () => distant.dispose());
   return material;
 }
-
-

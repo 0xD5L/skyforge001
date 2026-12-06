@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildInterior } from './cockpit-interior.js';
+import { buildCanopy, buildSightGlass } from './cockpit-glass.js';
 
 // Dimensions at the pilot's eye, calibrated against the 16:9 reference.
 // Mounting the artwork on the airframe keeps free-look, zoom and head motion
@@ -10,18 +11,18 @@ const WIDTH = VIEW_HEIGHT * (16 / 9) * 0.81;
 const HEIGHT = VIEW_HEIGHT * 0.93;
 
 export class CockpitView {
-  static async create(jet, renderer) {
+  static async create(jet, renderer, sunDir) {
     const loader = new THREE.TextureLoader();
     const [map, atlas] = await Promise.all(['cockpit-foreground.png', 'cockpit-interior.jpg'].map(name =>
-      loader.loadAsync('/skyforge/' + name)));
+      loader.loadAsync(new URL('../assets/' + name, import.meta.url).href)));
     for (const texture of [map, atlas]) {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     }
-    return new CockpitView(jet, renderer, map, atlas);
+    return new CockpitView(jet, renderer, map, atlas, sunDir);
   }
 
-  constructor(jet, renderer, map, atlas) {
+  constructor(jet, renderer, map, atlas, sunDir) {
     this.jet = jet;
     this.frame = new THREE.Group();
     jet.group.add(this.frame);
@@ -35,11 +36,13 @@ export class CockpitView {
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, HEIGHT), material);
     panel.position.y = -VIEW_HEIGHT * 0.045;
     this.frame.add(panel);
+    this.frame.add(buildSightGlass(WIDTH,HEIGHT,panel.position.y));
 
     const cabin = buildInterior(atlas, jet);
     this.updateControls = cabin.userData.updateControls;
     cabin.position.z = DEPTH;
     this.frame.add(cabin);
+    cabin.add(buildCanopy(map,sunDir));
     this.exteriorCanopy = jet.custom?.getObjectByName('Canopy');
 
     // Map the existing live instrument textures onto the two recessed displays.
@@ -90,5 +93,3 @@ export class CockpitView {
     }
   }
 }
-
-

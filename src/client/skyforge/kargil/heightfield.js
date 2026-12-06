@@ -49,9 +49,14 @@ export function packForTier(tier) {
 }
 
 function guessTier() {
+  if (typeof location === 'undefined') return 'high';
+  const p = new URLSearchParams(location.search);
+  const q = p.get('quality');
+  if (q) return q;
   // Mirrors engine/Quality.pickTier, which cannot run before the renderer exists.
+  const webgpu = !p.has('webgl') && typeof navigator !== 'undefined' && !!navigator.gpu;
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  return coarse ? 'low' : 'high';
+  return !webgpu || coarse ? 'low' : 'high';
 }
 
 export async function loadDEM(base = './assets/terrain/', { set = packForTier(guessTier()) } = {}) {

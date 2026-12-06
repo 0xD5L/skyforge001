@@ -21,7 +21,7 @@ import { DETAIL, SURROUND, AMP_MAX, AMP_OUTSIDE, INNER_BLEND, OUTER_BLEND, TILE_
 import { SNOW } from './snow.js';
 import { SHADOW_MIN, fromHalfBits } from './shadowConst.js';
 
-const BASE = new URL('/skyforge/kargil/', document.baseURI);
+const BASE = new URL('../../assets/kargil/', import.meta.url);
 // A map: its pack, snow line (m), highest trees (m), and whether to fit the
 // procedural mountains beyond the measured data to this region's heights.
 export const KARGIL = { url: new URL('kargil-lo.stp', BASE).href, snowLine: 4760, treeLine: 3700, autoSurround: false };
@@ -712,5 +712,3 @@ export class Terrain {
   // Metres to the nearest river bank (negative in the water).
   riverEdge(x, z) { return riverEdge(x, z); }
 }
-
-

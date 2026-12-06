@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-const engineURL = new URL('/skyforge/soundFX/freesound_community-jet-loop-01-32474.mp3', document.baseURI);
-const flybyURL = new URL('/skyforge/soundFX/jet-flyby.mp3', document.baseURI);
-const cannonURL = new URL('/skyforge/soundFX/dragon-studio-machine-gun-sfx-631486.mp3', document.baseURI);
+const engineURL = new URL('../soundFX/freesound_community-jet-loop-01-32474.mp3', import.meta.url);
+const flybyURL = new URL('../soundFX/jet-flyby.mp3', import.meta.url);
+const cannonURL = new URL('../soundFX/dragon-studio-machine-gun-sfx-631486.mp3', import.meta.url);
 const relative = new THREE.Vector3(), right = new THREE.Vector3();
 // Crossfade two sustained sections once at decode time. After the fade the
 // loop continues at the next sample of the intro, skipping MP3 end padding.

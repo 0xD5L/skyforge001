@@ -86,6 +86,7 @@ export class Forest {
           if (h > line) continue;
         }
         if (t.getSlope(x, z) > 0.22) continue;
+        if (this.nearBuilding?.(x, z)) continue;
         const sc = 1.3 + hash(gx, gz, k * 13 + 5) * 2.0;
         this._p.set(x, h - 0.5, z);
         this._q.setFromAxisAngle(this._up, hash(gx, gz, k * 13 + 6) * 6.28);

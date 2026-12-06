@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export async function loadGraphiteFighter() {
-  const file = new URL('/skyforge/aircraft/graphite-fighter.glb', document.baseURI);
+  const file = new URL('./skyforge/aircraft/graphite-fighter.glb', import.meta.url);
   const { scene } = await new GLTFLoader().loadAsync(file.href);
   scene.name = 'Graphite fighter';
   return scene;
@@ -68,5 +68,3 @@ export function installPlayerFighter(jet, template) {
   model.add(jet.strobe);
   jet.strobe.position.set(2.50, 2.79, 7.18);
 }
-
-

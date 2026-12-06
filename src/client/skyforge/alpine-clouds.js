@@ -34,7 +34,7 @@ function makeClouds(baseAlt = 6900, banks = 56) {
 export class AlpineClouds {
   static async create(scene, sunDir, baseAlt, amount = 1) {
     const atlas = await new THREE.TextureLoader().loadAsync(
-      '/skyforge/alpine-clouds.webp'
+      new URL('../assets/alpine-clouds.webp', import.meta.url).href
     );
     atlas.colorSpace = THREE.SRGBColorSpace;
     return new AlpineClouds(scene, sunDir, atlas, baseAlt, amount);
@@ -151,5 +151,3 @@ export class AlpineClouds {
     this.centers.needsUpdate = this.shapes.needsUpdate = true;
   }
 }
-
-
