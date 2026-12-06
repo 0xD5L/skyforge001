@@ -4,6 +4,9 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
+  {
+    ignores: ['src/client/skyforge/**/*.js', 'src/client/assets/vendor/**/*.js'],
+  },
   tseslint.configs.recommended,
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -54,6 +57,7 @@ export default defineConfig([
       '**/dist/**',
       '**/build/**',
       'src/client/skyforge/**/*.js',
+      'src/client/assets/vendor/**/*.js',
       'eslint.config.js',
       '**/vite.config.ts',
       'devvit.config.ts',
