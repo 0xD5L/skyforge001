@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export async function loadGraphiteFighter() {
-  const file = new URL('./skyforge/aircraft/graphite-fighter.glb', import.meta.url);
+  const file = new URL('../assets/aircraft/graphite-fighter.glb', import.meta.url);
   const { scene } = await new GLTFLoader().loadAsync(file.href);
   scene.name = 'Graphite fighter';
   return scene;
