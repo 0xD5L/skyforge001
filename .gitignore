@@ -2,3 +2,5 @@ node_modules
 .DS_Store
 dist
 .env
+# Legacy standalone game assets; the Devvit client uses public/assets instead.
+public/skyforge/
